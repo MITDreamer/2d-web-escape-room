@@ -13,10 +13,10 @@ let codeUnlocked = false;
 const player = {x: 450, y: 470, width: 32, height: 32, speed: 3};
 const keys = {};
 const blockedKeys = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']
-const walls = [{color: '#4a4a5e', x: 0, y: 0, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 508, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 0, width: 32, height: 540}, {color: '#4a4a5e', x: 928, y: 0, width: 32, height: 540}, {color: '#78350f', x: 260, y: 220, width: 120, height: 70}];
+const walls = [{color: '#4a4a5e', x: 0, y: 0, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 508, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 0, width: 32, height: 540}, {color: '#4a4a5e', x: 928, y: 0, width: 32, height: 540}, {color: '#78350f', x: 200, y: 220, width: 120, height: 70}];
 let lightsOn = false;
 const objects = [
-    { id: 'note', x: 345, y: 245, width: 24, height: 18, color: '#fef08a', text:"Code is numbers in ascending orders: 7 1 4 7"},
+    { id: 'note', x: 290, y: 245, width: 24, height: 18, color: '#fef08a', text:"Code is numbers in ascending orders: 7 1 4 7"},
     { id: 'mousehole', x: 20, y: 150, width: 14, height: 22, color: '#09090b', text: "you peak into the dark mousehole... While no mice are in there, you see a slightly crinkled note."},
     { id: 'door', x: 455, y: 20, width: 80, height: 32, color: '#00ffea'},
     { id: 'lightswitch', x: 250, y: 500, width: 14, height: 20, color: '#bebdbd'}
@@ -62,6 +62,8 @@ for(const obj of objects) {
                 } else if ( keyUnlocked && !codeUnlocked) {
                     puzzlePrompt.textContent = "Enter the 4-Digit passcode: ";
                     puzzleModal.classList.remove('hidden')
+                } else if (keyUnlocked && codeUnlocked) {
+                    dialogue.textContent = "Door unlocked! But instead of sunlight, you see a similar room..."
                 } else {
                     dialogue.textContent = "The door is locked, with a keypad and keyhole."
                 }
@@ -99,8 +101,11 @@ puzzleSubmit.addEventListener('click', () => {
         codeUnlocked = true;
         puzzleModal.classList.add('hidden');
         dialogue.textContent = "Door unlocked!";
+    } else {
+        puzzleInput.value = '';
+        dialogue.textContent = "Wrong code!";
     }
-})
+});
     
 
 
