@@ -10,17 +10,23 @@ const puzzleClose = document.getElementById('puzzle-close')
 let inventory = [];
 let keyUnlocked = false;
 let codeUnlocked = false;
+let currentLevel = 1;
 const player = {x: 450, y: 470, width: 32, height: 32, speed: 3};
 const keys = {};
 const blockedKeys = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']
-const walls = [{color: '#4a4a5e', x: 0, y: 0, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 508, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 0, width: 32, height: 540}, {color: '#4a4a5e', x: 928, y: 0, width: 32, height: 540}, {color: '#78350f', x: 200, y: 220, width: 120, height: 70}];
 let lightsOn = false;
-const objects = [
+const levels = [{
+    passcode: '1477',
+    walls:[{color: '#4a4a5e', x: 0, y: 0, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 508, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 0, width: 32, height: 540}, {color: '#4a4a5e', x: 928, y: 0, width: 32, height: 540}, {color: '#78350f', x: 200, y: 220, width: 120, height: 70}],
+objects: [
     { id: 'note', x: 290, y: 245, width: 24, height: 18, color: '#fef08a', text:"Code is numbers in ascending orders: 7 1 4 7"},
     { id: 'mousehole', x: 20, y: 150, width: 14, height: 22, color: '#09090b', text: "you peak into the dark mousehole... While no mice are in there, you see a slightly crinkled note."},
     { id: 'door', x: 455, y: 20, width: 80, height: 32, color: '#00ffea'},
-    { id: 'lightswitch', x: 250, y: 500, width: 14, height: 20, color: '#bebdbd'}
-]
+    { id: 'lightswitch', x: 250
+        , y: 500, width: 14, height: 20, color: '#bebdbd'}
+]}];
+let walls = levels[currentLevel - 1].walls;
+let objects = levels[currentLevel - 1].objects;
 function draw() {ctx.clearRect(0, 0, canvas.width, canvas.height);
    ctx.fillStyle = '#dab655';
     ctx.beginPath();
@@ -42,7 +48,12 @@ function draw() {ctx.clearRect(0, 0, canvas.width, canvas.height);
     window.addEventListener('keydown', (e) => {keys[e.key.toLowerCase()] = true; if (blockedKeys.includes(e.key.toLowerCase())) {e.preventDefault();} if(e.key.toLowerCase() === 'e') {checkInteraction(); }});
 window.addEventListener('keyup', (e) => {keys[e.key.toLowerCase()] = false;});
 function isColliding(a, b) {return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y}
-function checkInteraction() {const reachBox = {x: player.x - 24, y: player.y - 24, width: player.width + 48, height: player.height + 48} 
+function checkInteraction()
+ {const reachBox = {
+    x: player.x - 24, 
+    y: player.y - 24, 
+    width: player.width + 48, 
+    height: player.height + 48} 
 for(const obj of objects) {
     if (isColliding(reachBox, obj)) {
        if (obj.id === 'lightswitch') {
@@ -55,7 +66,8 @@ for(const obj of objects) {
                 dialogue.textContent = "You reached into the mousehole and found a Rusty Key!"
              }  else {
                 dialogue.textContent = "The mousehole is empty now.";
-             } } else if (obj.id === 'door') {
+             } 
+            } else if (obj.id === 'door') {
                 if (inventory.includes('Rusty Key') && !keyUnlocked) {
                     keyUnlocked = true;
                     dialogue.textContent = "You used the Rusty Key in the keyhole! Now you just need the keypad code...";
@@ -63,17 +75,24 @@ for(const obj of objects) {
                     puzzlePrompt.textContent = "Enter the 4-Digit passcode: ";
                     puzzleModal.classList.remove('hidden')
                 } else if (keyUnlocked && codeUnlocked) {
-                    dialogue.textContent = "Door unlocked! But instead of sunlight, you see a similar room..."
+                    if (currentLevel < levels.length) {
+                        loadLevel(currentLevel + 1);
+                        dialogue.textContent = "You unlocked the door, and step into Room " + currentLevel + "";
+                     } else {
+                   dialogue.textContent = "You escaped the building! You win!";
+                    } 
+                    }  else {
+                        dialogue.textContent = "The door is locked. "
+                        
+                    }
                 } else {
-                    dialogue.textContent = "The door is locked, with a keypad and keyhole."
-                }
-             
-        }   else {
             dialogue.textContent = obj.text;
+             
+        }   
         }
     }
 }
-}
+
 
 
 function update() {let dx = 0; let dy = 0; if (keys['w']|| keys['arrowup']){dy -= player.speed;} 
@@ -97,7 +116,7 @@ puzzleClose.addEventListener('click', () => {
     puzzleModal.classList.add('hidden');
 });
 puzzleSubmit.addEventListener('click', () => {
-    if (puzzleInput.value === '1477') {
+    if (puzzleInput.value === levels[currentLevel - 1].passcode) {
         codeUnlocked = true;
         puzzleModal.classList.add('hidden');
         dialogue.textContent = "Door unlocked!";
@@ -106,9 +125,18 @@ puzzleSubmit.addEventListener('click', () => {
         dialogue.textContent = "Wrong code!";
     }
 });
-    
-
-
-
+    function loadLevel(levelNum) {
+        currentLevel = levelNum;
+        walls = levels[currentLevel - 1 ].walls;
+        objects = levels[currentLevel - 1].objects;
+        player.x=450;
+        player.y = 470;
+        keyUnlocked = false;
+        codeUnlocked = false;
+        lightsOn = false;
+        inventory = [];
+        inventoryBar.textContent = "";
+        puzzleInput.value = "";
+    }
 function gameLoop() {update(); draw(); requestAnimationFrame(gameLoop);}
 gameLoop();
