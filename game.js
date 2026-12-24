@@ -1,13 +1,25 @@
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
 const dialogue = document.getElementById('dialogue-box');
+const inventoryBar = document.getElementById('inventory-bar')
+const puzzleModal = document.getElementById('puzzle-modal')
+const puzzlePrompt = document.getElementById('puzzle-prompt')
+const puzzleInput = document.getElementById('puzzle-input')
+const puzzleSubmit = document.getElementById('puzzle-submit')
+const puzzleClose = document.getElementById('puzzle-close')
+let inventory = [];
+let keyUnlocked = false;
+let codeUnlocked = false;
 const player = {x: 450, y: 470, width: 32, height: 32, speed: 3};
 const keys = {};
 const blockedKeys = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']
 const walls = [{color: '#4a4a5e', x: 0, y: 0, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 508, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 0, width: 32, height: 540}, {color: '#4a4a5e', x: 928, y: 0, width: 32, height: 540}, {color: '#78350f', x: 260, y: 220, width: 120, height: 70}];
 let lightsOn = false;
 const objects = [
-    { id: 'note', x: 345, y: 245, width: 24, height: 18, color: '#fef08a', text:" ,gnidnecsa ,edoc ehT 7 7 4 1 si"}
+    { id: 'note', x: 345, y: 245, width: 24, height: 18, color: '#fef08a', text:"Code is numbers in ascending orders: 7 1 4 7"},
+    { id: 'mousehole', x: 20, y: 150, width: 14, height: 22, color: '#09090b', text: "you peak into the dark mousehole... While no mice are in there, you see a slightly crinkled note."},
+    { id: 'door', x: 455, y: 20, width: 80, height: 32, color: '#00ffea'},
+    { id: 'lightswitch', x: 250, y: 500, width: 14, height: 20, color: '#bebdbd'}
 ]
 function draw() {ctx.clearRect(0, 0, canvas.width, canvas.height);
    ctx.fillStyle = '#dab655';
@@ -22,7 +34,7 @@ function draw() {ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = obj.color;
     ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
    }
-    if (!lightsOn) {const centerX = player.x + player.width / 2; const centerY = player.y + player.height / 2; const darkness = ctx.createRadialGradient(centerX, centerY, 25, centerX, centerY, 100); 
+    if (!lightsOn) {const centerX = player.x + player.width / 2; const centerY = player.y + player.height / 2; const darkness = ctx.createRadialGradient(centerX, centerY, 25, centerX, centerY, 125); 
     darkness.addColorStop(0, 'rgba(0, 0, 0, 0)'); 
     darkness.addColorStop(1, 'rgba(0, 0, 0, 0.98)'); 
     ctx.fillStyle = darkness; 
@@ -33,7 +45,30 @@ function isColliding(a, b) {return a.x < b.x + b.width && a.x + a.width > b.x &&
 function checkInteraction() {const reachBox = {x: player.x - 24, y: player.y - 24, width: player.width + 48, height: player.height + 48} 
 for(const obj of objects) {
     if (isColliding(reachBox, obj)) {
-        dialogue.textContent = obj.text;
+       if (obj.id === 'lightswitch') {
+        lightsOn = !lightsOn;
+        dialogue.textContent = lightsOn ? "The lights turned on." : "Lights are off.";
+       } else  if(obj.id === 'mousehole') {
+            if (!inventory.includes('Rusty Key')) {
+                inventory.push('Rusty Key');
+                inventoryBar.textContent = "Inventory: " + inventory.join(', ');
+                dialogue.textContent = "You reached into the mousehole and found a Rusty Key!"
+             }  else {
+                dialogue.textContent = "The mousehole is empty now.";
+             } } else if (obj.id === 'door') {
+                if (inventory.includes('Rusty Key') && !keyUnlocked) {
+                    keyUnlocked = true;
+                    dialogue.textContent = "You used the Rusty Key in the keyhole! Now you just need the keypad code...";
+                } else if ( keyUnlocked && !codeUnlocked) {
+                    puzzlePrompt.textContent = "Enter the 4-Digit passcode: ";
+                    puzzleModal.classList.remove('hidden')
+                } else {
+                    dialogue.textContent = "The door is locked, with a keypad and keyhole."
+                }
+             
+        }   else {
+            dialogue.textContent = obj.text;
+        }
     }
 }
 }
@@ -56,5 +91,19 @@ for (const wall of walls) {
     }
 }
 }
+puzzleClose.addEventListener('click', () => {
+    puzzleModal.classList.add('hidden');
+});
+puzzleSubmit.addEventListener('click', () => {
+    if (puzzleInput.value === '1477') {
+        codeUnlocked = true;
+        puzzleModal.classList.add('hidden');
+        dialogue.textContent = "Door unlocked!";
+    }
+})
+    
+
+
+
 function gameLoop() {update(); draw(); requestAnimationFrame(gameLoop);}
 gameLoop();
