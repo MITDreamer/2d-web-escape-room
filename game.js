@@ -15,6 +15,7 @@ const player = {x: 450, y: 470, width: 32, height: 32, speed: 3};
 const keys = {};
 const blockedKeys = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']
 let lightsOn = false;
+let usedLights = false;
 const levels = [{
     passcode: '1477',
     walls:[{color: '#4a4a5e', x: 0, y: 0, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 508, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 0, width: 32, height: 540}, {color: '#4a4a5e', x: 928, y: 0, width: 32, height: 540}, {color: '#78350f', x: 200, y: 220, width: 120, height: 70}],
@@ -74,6 +75,7 @@ for(const obj of objects) {
     if (isColliding(reachBox, obj)) {
        if (obj.id === 'lightswitch') {
         lightsOn = !lightsOn;
+        usedLights = true;
         dialogue.textContent = lightsOn ? "The lights turned on." : "Lights are off.";
        } else  if(obj.id === 'mousehole') {
             if (!inventory.includes('Rusty Key')) {
@@ -95,8 +97,13 @@ for(const obj of objects) {
                         loadLevel(currentLevel + 1);
                         dialogue.textContent = "You unlocked the door, and step into Room " + currentLevel + "";
                      } else {
-                   dialogue.textContent = "You escaped the building! You win!";
-                    } 
+                        if (!usedLights) {
+                   dialogue.innerHTML= "You escaped in the dark! <strong>Hard Mode: No Lights. </strong>";
+                 
+                    } else {
+                        dialogue.textContent = "You escaped the building. You win!";
+                    }
+                     }
                     }  else {
                         dialogue.textContent = "The door is locked. "
                         
