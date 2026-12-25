@@ -1,7 +1,7 @@
 body{margin: 0; height: 100vh; background-color: #111; color: white; font-family: 'Courier New', Courier, monospace; display: flex; justify-content: center; align-items: center;}
-#game-container{border: 2px solid #444; background-color: #1a1a1a;}
+#game-container{width: 960px; border: 2px solid #444; background-color: #1a1a1a;}
+#dialogue-box{padding: 14px 16px; background-color: #0d0d0d; border-top: 1px solid #333; height: 48px; display: flex; align-items: center;}
 #game-canvas{display: block; background-color: #222;}
-#dialogue-box{padding: 14px 16px; background-color: #0d0d0d; border-top: 1px solid #333; min-height: 24px;}
 #inventory-bar{display: flex; gap: 10px; padding: 10px 16px; background-color: #141414; border-top: 1px solid #333; height: 48px;}
 .hidden{display: none !important;}
 #puzzle-modal{position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.8); display: flex; justify-content: center; align-items: center;}

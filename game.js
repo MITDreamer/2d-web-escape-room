@@ -51,10 +51,19 @@ for (const obj of objects) {
     if (isColliding(reachBox, obj)) {
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 14px sans-serif';
-        ctx.fillText('[E]', obj.x, obj.y - 8);
+        let textY;
+            if (obj.y < 24) {
+                textY = obj.y + obj.height + 16;
+            } else {
+                textY = obj.y - 8;
+            }
+            ctx.fillText('[E]', obj.x, textY)
     }
 }}
-    window.addEventListener('keydown', (e) => {keys[e.key.toLowerCase()] = true; if (blockedKeys.includes(e.key.toLowerCase())) {e.preventDefault();} if(e.key.toLowerCase() === 'e') {checkInteraction(); }});
+    window.addEventListener('keydown', (e) => {
+        if (!puzzleModal.classList.contains('hidden'))
+            {return} 
+        keys[e.key.toLowerCase()] = true; if (blockedKeys.includes(e.key.toLowerCase())) {e.preventDefault();} if(e.key.toLowerCase() === 'e') {checkInteraction(); }});
 window.addEventListener('keyup', (e) => {keys[e.key.toLowerCase()] = false;});
 function isColliding(a, b) {return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y}
 function getReachBox() 
@@ -102,7 +111,10 @@ for(const obj of objects) {
 
 
 
-function update() {let dx = 0; let dy = 0; if (keys['w']|| keys['arrowup']){dy -= player.speed;} 
+function update() {
+    if (!puzzleModal.classList.contains('hidden')) 
+        {return} 
+    let dx = 0; let dy = 0; if (keys['w']|| keys['arrowup']){dy -= player.speed;} 
 if (keys['s']||keys[ 'arrowdown']) {dy += player.speed;} 
 if (keys['a']||keys[ 'arrowleft']) {dx -= player.speed;} 
 if(keys['d']|| keys['arrowright']) {dx += player.speed;};
