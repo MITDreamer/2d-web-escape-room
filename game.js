@@ -36,7 +36,8 @@ function draw() {ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = wall.color;
         ctx.fillRect(wall.x, wall.y, wall.width, wall.height);
     }
-   for (const obj of objects) {
+   
+    for (const obj of objects) {
     ctx.fillStyle = obj.color;
     ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
    }
@@ -44,16 +45,22 @@ function draw() {ctx.clearRect(0, 0, canvas.width, canvas.height);
     darkness.addColorStop(0, 'rgba(0, 0, 0, 0)'); 
     darkness.addColorStop(1, 'rgba(0, 0, 0, 0.98)'); 
     ctx.fillStyle = darkness; 
-    ctx.fillRect(0, 0, canvas.width, canvas.height);}}
+    ctx.fillRect(0, 0, canvas.width, canvas.height);}
+ const reachBox = getReachBox();
+for (const obj of objects) {
+    if (isColliding(reachBox, obj)) {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText('[E]', obj.x, obj.y - 8);
+    }
+}}
     window.addEventListener('keydown', (e) => {keys[e.key.toLowerCase()] = true; if (blockedKeys.includes(e.key.toLowerCase())) {e.preventDefault();} if(e.key.toLowerCase() === 'e') {checkInteraction(); }});
 window.addEventListener('keyup', (e) => {keys[e.key.toLowerCase()] = false;});
 function isColliding(a, b) {return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y}
-function checkInteraction()
- {const reachBox = {
-    x: player.x - 24, 
-    y: player.y - 24, 
-    width: player.width + 48, 
-    height: player.height + 48} 
+function getReachBox() 
+{return{ x: player.x - 24, y: player.y - 24, width: player.width + 48, height: player.height + 48}}
+function checkInteraction() {
+const reachBox = getReachBox()
 for(const obj of objects) {
     if (isColliding(reachBox, obj)) {
        if (obj.id === 'lightswitch') {
