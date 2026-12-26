@@ -5,4 +5,7 @@ body{margin: 0; height: 100vh; background-color: #111; color: white; font-family
 #inventory-bar{display: flex; gap: 10px; padding: 10px 16px; background-color: #141414; border-top: 1px solid #333; height: 48px;}
 .hidden{display: none !important;}
 #puzzle-modal{position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.8); display: flex; justify-content: center; align-items: center;}
-.modal-content{background-color: #1e1e24; padding: 24px; border: 2px solid #555; text-align: center;}
+.modal-content{background-color: #050a05; padding: 24px; border: 3px solid #00ff41; color: #00ff41; text-align: center; box-shadow: 0 0 15px rgba(0, 255, 65, 0.3);}
+#puzzle-input{background-color: #000; color: #00ff41; border: 1px solid #00ff41; padding: 6px 10px; font-family: inherit; outline: none;}
+.modal-content button{background-color: #000; color: #00ff41; border: 1px solid #00ff41; padding: 6px 12px; font-family: inherit; cursor: pointer;}
+.modal-content button:hover{background-color: #00ff41; color: #000;}

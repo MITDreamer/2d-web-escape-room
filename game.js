@@ -20,11 +20,11 @@ const levels = [{
     passcode: '1477',
     walls:[{color: '#4a4a5e', x: 0, y: 0, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 508, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 0, width: 32, height: 540}, {color: '#4a4a5e', x: 928, y: 0, width: 32, height: 540}, {color: '#78350f', x: 200, y: 220, width: 120, height: 70}],
 objects: [
-    { id: 'note', x: 290, y: 245, width: 24, height: 18, color: '#fef08a', text:"Code is numbers in ascending orders: 7 1 4 7"},
-    { id: 'mousehole', x: 20, y: 150, width: 14, height: 22, color: '#09090b', text: "you peak into the dark mousehole... While no mice are in there, you see a slightly crinkled note."},
-    { id: 'door', x: 455, y: 20, width: 80, height: 32, color: '#00ffea'},
-    { id: 'lightswitch', x: 250
-        , y: 500, width: 14, height: 20, color: '#bebdbd'}
+    { id: 'note', x: 290, y: 245, width: 24, height: 18, color: '#fef08a', text:"Ascend to be right: 7 1 4 7"},
+    { id: 'mousehole', x: 20, y: 150, width: 14, height: 22, color: '#09090b',},
+    { id: 'door', x: 455, y: 30, width: 80, height: 32, color: '#9ba0a0'},
+    { id: 'lightswitch', x: 250, y: 500, width: 14, height: 20, color: '#bebdbd'},
+    { id: 'cheese', x: 215, y: 245, width: 18, height: 14, color: '#facc15'}
 ]}];
 let walls = levels[currentLevel - 1].walls;
 let objects = levels[currentLevel - 1].objects;
@@ -33,6 +33,18 @@ function draw() {ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.beginPath();
     ctx.arc(player.x + 16, player.y + 16, 16, 0, Math.PI * 2);
     ctx.fill()
+    let lookX = 0; let lookY = 0;
+    if(keys['a'] || keys['arrowleft'])
+        lookX -= 3;
+    if(keys['d'] || keys['arrowright'])
+        lookX += 3;
+    if(keys['w'] || keys['arrowup'])
+        lookY -= 3;
+    if(keys['s'] || keys['arrowdown'])
+        lookY += 3;
+    ctx.fillStyle = '#111111';
+    ctx.beginPath();
+    ctx.arc(player.x + 11 + lookX, player.y + 13 + lookY, 2.5, 0, Math.PI * 2);
     for (const wall of walls) {
     ctx.fillStyle = wall.color;
         ctx.fillRect(wall.x, wall.y, wall.width, wall.height);
@@ -77,11 +89,19 @@ for(const obj of objects) {
         lightsOn = !lightsOn;
         usedLights = true;
         dialogue.textContent = lightsOn ? "The lights turned on." : "Lights are off.";
-       } else  if(obj.id === 'mousehole') {
-            if (!inventory.includes('Rusty Key')) {
-                inventory.push('Rusty Key');
-                inventoryBar.textContent = "Inventory: " + inventory.join(', ');
-                dialogue.textContent = "You reached into the mousehole and found a Rusty Key!"
+       } else if (obj.id === 'cheese') {
+        inventory.push('Cheese')
+        inventoryBar.textContent = "Inventory: " + inventory.join(', ')
+        objects = objects.filter(item => item.id !== 'cheese')
+        dialogue.textContent = "You picked up a block of cheese."
+    } else  if (obj.id === 'mousehole') {
+            if (inventory.includes('Cheese')) {
+                inventory = inventory.filter(item => item !== 'Cheese');
+            inventory.push ('Rusty Key');
+                inventoryBar.textContent = "Inventory: " + inventory.join(', ')
+            dialogue.textContent = "The hungry mouse took the cheese, and you took the Rusty Key!"
+            } else if (!inventory.includes('Rusty Key') && !keyUnlocked) {
+                dialogue.textContent = "You peek inside, and see a hungry mouse guarding a Rusty Key!"
              }  else {
                 dialogue.textContent = "The mousehole is empty now.";
              } 
@@ -92,20 +112,21 @@ for(const obj of objects) {
                 } else if ( keyUnlocked && !codeUnlocked) {
                     puzzlePrompt.textContent = "Enter the 4-Digit passcode: ";
                     puzzleModal.classList.remove('hidden')
+                    puzzleInput.focus();
                 } else if (keyUnlocked && codeUnlocked) {
                     if (currentLevel < levels.length) {
                         loadLevel(currentLevel + 1);
                         dialogue.textContent = "You unlocked the door, and step into Room " + currentLevel + "";
                      } else {
                         if (!usedLights) {
-                   dialogue.innerHTML= "You escaped in the dark! <strong>Hard Mode: No Lights. </strong>";
+                   dialogue.innerHTML= "You escaped in the dark!  <strong> Hard Mode: No Lights. </strong>";
                  
                     } else {
                         dialogue.textContent = "You escaped the building. You win!";
                     }
                      }
                     }  else {
-                        dialogue.textContent = "The door is locked. "
+                        dialogue.textContent = "The door is locked. Find the key of the room. "
                         
                     }
                 } else {
@@ -148,7 +169,12 @@ puzzleSubmit.addEventListener('click', () => {
         dialogue.textContent = "Door unlocked!";
     } else {
         puzzleInput.value = '';
-        dialogue.textContent = "Wrong code!";
+       puzzlePrompt.textContent = "ACCESS DENIED! Try Again:"
+    }
+});
+puzzleInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        puzzleSubmit.click();
     }
 });
     function loadLevel(levelNum) {
