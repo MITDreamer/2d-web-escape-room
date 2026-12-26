@@ -16,12 +16,44 @@ const keys = {};
 const blockedKeys = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']
 let lightsOn = false;
 let usedLights = false;
+const audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+function playSwitchClick() {
+    if (audioCtx.state === 'suspended')
+        audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.04);
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.04);
+}
+    let humOsc = null;
+    function toggleLightHum(turnOn) {
+        if(turnOn && !humOsc) {
+            humOsc = audioCtx.createOscillator();
+            const humGain = audioCtx.createGain();
+            humOsc.type = 'sawtooth';
+            humOsc.frequency.setValueAtTime(60, audioCtx.currentTime);
+            humGain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+            humOsc.connect(humGain);
+            humGain.connect(audioCtx.destination);
+            humOsc.start();
+        } else if (!turnOn && humOsc) {
+            humOsc.stop();
+            humOsc = null;
+        }
+    }
 const levels = [{
     passcode: '1477',
     walls:[{color: '#4a4a5e', x: 0, y: 0, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 508, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 0, width: 32, height: 540}, {color: '#4a4a5e', x: 928, y: 0, width: 32, height: 540}, {color: '#78350f', x: 200, y: 220, width: 120, height: 70}],
 objects: [
     { id: 'note', x: 290, y: 245, width: 24, height: 18, color: '#fef08a', text:"Ascend to be right: 7 1 4 7"},
-    { id: 'mousehole', x: 20, y: 150, width: 14, height: 22, color: '#09090b',},
+    { id: 'mousehole', x: 925, y: 150, width: 14, height: 22, color: '#09090b',},
     { id: 'door', x: 455, y: 30, width: 80, height: 32, color: '#9ba0a0'},
     { id: 'lightswitch', x: 250, y: 500, width: 14, height: 20, color: '#bebdbd'},
     { id: 'cheese', x: 215, y: 245, width: 18, height: 14, color: '#facc15'}
@@ -44,7 +76,9 @@ function draw() {ctx.clearRect(0, 0, canvas.width, canvas.height);
         lookY += 3;
     ctx.fillStyle = '#111111';
     ctx.beginPath();
-    ctx.arc(player.x + 11 + lookX, player.y + 13 + lookY, 2.5, 0, Math.PI * 2);
+    ctx.rect(player.x + 10 + lookX, player.y + 9 + lookY, 3, 9);
+    ctx.rect(player.x + 20 + lookX, player.y + 9 + lookY, 3, 9);
+    ctx.fill();
     for (const wall of walls) {
     ctx.fillStyle = wall.color;
         ctx.fillRect(wall.x, wall.y, wall.width, wall.height);
@@ -88,6 +122,8 @@ for(const obj of objects) {
        if (obj.id === 'lightswitch') {
         lightsOn = !lightsOn;
         usedLights = true;
+        if (lightsOn) { playSwitchClick();}
+        toggleLightHum(lightsOn);
         dialogue.textContent = lightsOn ? "The lights turned on." : "Lights are off.";
        } else if (obj.id === 'cheese') {
         inventory.push('Cheese')
@@ -103,7 +139,7 @@ for(const obj of objects) {
             } else if (!inventory.includes('Rusty Key') && !keyUnlocked) {
                 dialogue.textContent = "You peek inside, and see a hungry mouse guarding a Rusty Key!"
              }  else {
-                dialogue.textContent = "The mousehole is empty now.";
+                dialogue.textContent = "The mouse is happily eating the block of cheese.";
              } 
             } else if (obj.id === 'door') {
                 if (inventory.includes('Rusty Key') && !keyUnlocked) {
@@ -186,6 +222,7 @@ puzzleInput.addEventListener('keydown', (e) => {
         keyUnlocked = false;
         codeUnlocked = false;
         lightsOn = false;
+        toggleLightHum(false);
         inventory = [];
         inventoryBar.textContent = "";
         puzzleInput.value = "";
