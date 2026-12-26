@@ -110,7 +110,7 @@ for (const obj of objects) {
     window.addEventListener('keydown', (e) => {
         if (!puzzleModal.classList.contains('hidden'))
             {return} 
-        keys[e.key.toLowerCase()] = true; if (blockedKeys.includes(e.key.toLowerCase())) {e.preventDefault();} if(e.key.toLowerCase() === 'e') {checkInteraction(); }});
+        keys[e.key.toLowerCase()] = true; if (blockedKeys.includes(e.key.toLowerCase())) {e.preventDefault();} if(e.key.toLowerCase() === 'e') {e.preventDefault(); checkInteraction(); }});
 window.addEventListener('keyup', (e) => {keys[e.key.toLowerCase()] = false;});
 function isColliding(a, b) {return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y}
 function getReachBox() 
