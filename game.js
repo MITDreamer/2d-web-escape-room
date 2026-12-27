@@ -55,6 +55,7 @@ objects: [
     { id: 'note', x: 290, y: 245, width: 24, height: 18, color: '#fef08a', text:"Ascend to be right: 7 1 4 7"},
     { id: 'mousehole', x: 925, y: 150, width: 18, height: 36, color: '#09090b',},
     { id: 'door', x: 455, y: 30, width: 80, height: 32, color: '#9ba0a0'},
+    { id: 'keypad', x: 542, y: 34, width: 14, height: 20, color: '#1e293b'},
     { id: 'lightswitch', x: 250, y: 500, width: 14, height: 20, color: '#bebdbd'},
     { id: 'cheese', x: 215, y: 245, width: 18, height: 14, color: '#facc15'}
 ]}];
@@ -129,6 +130,12 @@ ctx.fill();
         ctx.moveTo(obj.x + 4, obj.y + 13);
         ctx.lineTo(obj.x + obj.width - 8, obj.y + 13);
         ctx.stroke();
+    } else if (obj.id === 'keypad') {
+        ctx.fillStyle = obj.color;
+        ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
+        const isKeypadGreen = keyUnlocked && codeUnlocked;
+        ctx.fillStyle = isKeypadGreen ? '#22c55e' : '#ef4444';
+        ctx.fillRect(obj.x + 3, obj.y + 3, obj.width - 6, 5);
     } else {
         ctx.fillStyle = obj.color;
         ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
@@ -145,12 +152,13 @@ for (const obj of objects) {
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 14px sans-serif';
         let textY;
-            if (obj.y < 24) {
+            if (obj.y < 48) {
                 textY = obj.y + obj.height + 16;
             } else {
                 textY = obj.y - 8;
             }
-            ctx.fillText('[E]', obj.x, textY)
+           const textX = Math.max(4, Math.min(obj.x, canvas.width - 28));
+            ctx.fillText('[E]', textX, textY)
     }
 }}
     window.addEventListener('keydown', (e) => {
