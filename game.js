@@ -85,9 +85,42 @@ function draw() {ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
    
     for (const obj of objects) {
+  if(obj.id === 'door') {
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(obj.x - 4, obj.y - 2, obj.width + 8, obj.height + 4);
     ctx.fillStyle = obj.color;
     ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
-   }
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(obj.x + 6, obj.y + 6, obj.width - 12, obj.height - 12);
+  } else if (obj.id === 'cheese') {
+        ctx.fillStyle = obj.color;
+ctx.beginPath();
+ctx.moveTo(obj.x, obj.y + obj.height);
+ctx.lineTo(obj.x + obj.width / 2, obj.y);
+ctx.lineTo(obj.x + obj.width, obj.y + obj.height);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = '#ca8a04';
+ctx.beginPath();
+ctx.moveTo(obj.x + obj.width / 2, obj.y);
+ctx.lineTo(obj.x + obj.width, obj.y + obj.height);
+ctx.lineTo(obj.x + obj.width + 4, obj.y + obj.height - 3);
+ctx.lineTo(obj.x + obj.width / 2 + 4, obj.y - 2);
+ctx.closePath();
+ctx.fill();
+    } else if (obj.id === 'mousehole') {
+        const radius = Math.min(obj.width, obj.height) / 2;
+        const cx = obj.x + obj.width / 2;
+        const cy = obj.y + obj.height / 2;
+        ctx.fillStyle = obj.color;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+    } else {
+        ctx.fillStyle = obj.color;
+        ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
+    }
+}
     if (!lightsOn) {const centerX = player.x + player.width / 2; const centerY = player.y + player.height / 2; const darkness = ctx.createRadialGradient(centerX, centerY, 25, centerX, centerY, 125); 
     darkness.addColorStop(0, 'rgba(0, 0, 0, 0)'); 
     darkness.addColorStop(1, 'rgba(0, 0, 0, 0.98)'); 
