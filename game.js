@@ -17,13 +17,14 @@ const blockedKeys = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']
 let lightsOn = false;
 let usedLights = false;
 const audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+const mouseSound = new Audio("squeak.mp3")
 function playSwitchClick() {
     if (audioCtx.state === 'suspended')
         audioCtx.resume();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = 'square';
-    osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+    osc.frequency.setValueAtTime(900, audioCtx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.04);
     gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
@@ -38,8 +39,8 @@ function playSwitchClick() {
             humOsc = audioCtx.createOscillator();
             const humGain = audioCtx.createGain();
             humOsc.type = 'sawtooth';
-            humOsc.frequency.setValueAtTime(60, audioCtx.currentTime);
-            humGain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+            humOsc.frequency.setValueAtTime(6, audioCtx.currentTime);
+            humGain.gain.setValueAtTime(0.04, audioCtx.currentTime);
             humOsc.connect(humGain);
             humGain.connect(audioCtx.destination);
             humOsc.start();
@@ -48,17 +49,38 @@ function playSwitchClick() {
             humOsc = null;
         }
     }
+    function playButtonBeep() {
+         if (audioCtx.state === 'suspended')
+        audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1800, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.04);
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.03);
+    }
 const levels = [{
     passcode: '1477',
     walls:[{color: '#4a4a5e', x: 0, y: 0, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 508, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 0, width: 32, height: 540}, {color: '#4a4a5e', x: 928, y: 0, width: 32, height: 540}, {color: '#78350f', x: 200, y: 220, width: 120, height: 70}],
 objects: [
     { id: 'note', x: 290, y: 245, width: 24, height: 18, color: '#fef08a', text:"Ascend to be right: 7 1 4 7"},
-    { id: 'mousehole', x: 925, y: 150, width: 18, height: 36, color: '#09090b',},
+    { id: 'mousehole', x: 600, y: 495, width: 18, height: 36, color: '#09090b',},
     { id: 'door', x: 455, y: 30, width: 80, height: 32, color: '#9ba0a0'},
     { id: 'keypad', x: 542, y: 34, width: 14, height: 20, color: '#1e293b'},
     { id: 'lightswitch', x: 250, y: 500, width: 14, height: 20, color: '#bebdbd'},
     { id: 'cheese', x: 215, y: 245, width: 18, height: 14, color: '#facc15'}
-]}];
+]},
+ {passcode: '9874',
+    walls:[{color: '#4a4a5e', x: 0, y: 0, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 508, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 0, width: 32, height: 540}, {color: '#4a4a5e', x: 928, y: 0, width: 32, height: 540}],
+    objects: [
+
+    ]
+}];
 let walls = levels[currentLevel - 1].walls;
 let objects = levels[currentLevel - 1].objects;
 function draw() {ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -158,9 +180,13 @@ for (const obj of objects) {
                 textY = obj.y - 8;
             }
            const textX = Math.max(4, Math.min(obj.x, canvas.width - 28));
-            ctx.fillText('[E]', textX, textY)
+            if (obj.id !== 'keypad') {
+                ctx.fillText('[E]', textX, textY)
+ }
     }
-}}
+}
+}
+
     window.addEventListener('keydown', (e) => {
         if (!puzzleModal.classList.contains('hidden'))
             {return} 
@@ -189,7 +215,8 @@ for(const obj of objects) {
                 inventory = inventory.filter(item => item !== 'Cheese');
             inventory.push ('Rusty Key');
                 inventoryBar.textContent = "Inventory: " + inventory.join(', ')
-            dialogue.textContent = "The hungry mouse took the cheese, and you took the Rusty Key!"
+               mouseSound.play()
+                dialogue.textContent = "The hungry mouse took the cheese, and you took the Rusty Key!"
             } else if (!inventory.includes('Rusty Key') && !keyUnlocked) {
                 dialogue.textContent = "You peek inside, and see a hungry mouse guarding a Rusty Key!"
              }  else {
@@ -212,14 +239,16 @@ for(const obj of objects) {
                    dialogue.innerHTML= "You escaped in the dark!  <strong> Hard Mode: No Lights. </strong>";
                  
                     } else {
-                        dialogue.textContent = "You escaped the building. You win!";
+                        dialogue.textContent = "You escaped the building! Try again with no lights at all.";
                     }
                      }
                     }  else {
                         dialogue.textContent = "The door is locked. Find the key of the room. "
                         
                     }
-                } else {
+                 } else if (obj.id === 'keypad'){
+                        
+                    } else {
             dialogue.textContent = obj.text;
              
         }   
@@ -250,9 +279,11 @@ for (const wall of walls) {
 }
 }
 puzzleClose.addEventListener('click', () => {
+    playButtonBeep()
     puzzleModal.classList.add('hidden');
 });
 puzzleSubmit.addEventListener('click', () => {
+    playButtonBeep();
     if (puzzleInput.value === levels[currentLevel - 1].passcode) {
         codeUnlocked = true;
         puzzleModal.classList.add('hidden');
@@ -267,6 +298,8 @@ puzzleInput.addEventListener('keydown', (e) => {
         puzzleSubmit.click();
     }
 });
+puzzleSubmit.addEventListener('mouseenter', playButtonBeep)
+puzzleClose.addEventListener('mouseenter', playButtonBeep)
     function loadLevel(levelNum) {
         currentLevel = levelNum;
         walls = levels[currentLevel - 1 ].walls;
@@ -275,8 +308,6 @@ puzzleInput.addEventListener('keydown', (e) => {
         player.y = 470;
         keyUnlocked = false;
         codeUnlocked = false;
-        lightsOn = false;
-        toggleLightHum(false);
         inventory = [];
         inventoryBar.textContent = "";
         puzzleInput.value = "";
