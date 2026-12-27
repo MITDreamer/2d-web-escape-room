@@ -53,7 +53,7 @@ const levels = [{
     walls:[{color: '#4a4a5e', x: 0, y: 0, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 508, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 0, width: 32, height: 540}, {color: '#4a4a5e', x: 928, y: 0, width: 32, height: 540}, {color: '#78350f', x: 200, y: 220, width: 120, height: 70}],
 objects: [
     { id: 'note', x: 290, y: 245, width: 24, height: 18, color: '#fef08a', text:"Ascend to be right: 7 1 4 7"},
-    { id: 'mousehole', x: 925, y: 150, width: 14, height: 22, color: '#09090b',},
+    { id: 'mousehole', x: 925, y: 150, width: 18, height: 36, color: '#09090b',},
     { id: 'door', x: 455, y: 30, width: 80, height: 32, color: '#9ba0a0'},
     { id: 'lightswitch', x: 250, y: 500, width: 14, height: 20, color: '#bebdbd'},
     { id: 'cheese', x: 215, y: 245, width: 18, height: 14, color: '#facc15'}
