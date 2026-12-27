@@ -116,6 +116,19 @@ ctx.fill();
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.fill();
+    } else if (obj.id === 'note') {
+        ctx.fillStyle = obj.color;
+        ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
+        ctx.strokeStyle = '#a16207';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(obj.x + 4, obj.y + 5);
+        ctx.lineTo(obj.x + obj.width - 4, obj.y + 5);
+        ctx.moveTo(obj.x + 4, obj.y + 9);
+        ctx.lineTo(obj.x + obj.width - 4, obj.y + 9);
+        ctx.moveTo(obj.x + 4, obj.y + 13);
+        ctx.lineTo(obj.x + obj.width - 8, obj.y + 13);
+        ctx.stroke();
     } else {
         ctx.fillStyle = obj.color;
         ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
