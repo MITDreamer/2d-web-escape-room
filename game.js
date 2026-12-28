@@ -7,6 +7,10 @@ const puzzlePrompt = document.getElementById('puzzle-prompt')
 const puzzleInput = document.getElementById('puzzle-input')
 const puzzleSubmit = document.getElementById('puzzle-submit')
 const puzzleClose = document.getElementById('puzzle-close')
+const memoryModal = document.getElementById('memory-modal')
+const memoryClose = document.getElementById('memory-close')
+const memoryStatus = document.getElementById('memory-status')
+const button1 = document.querySelectorAll('')
 let inventory = [];
 let keyUnlocked = false;
 let codeUnlocked = false;
@@ -190,7 +194,7 @@ for (const obj of objects) {
             } else {
                 textY = obj.y - 8;
             }
-           const textX = Math.max(4, Math.min(obj.x, canvas.width - 28));
+           const textX = Math.max(6, Math.min(obj.x, canvas.width - 28));
             if (obj.id !== 'keypad') {
                 ctx.fillText('[E]', textX, textY)
  }
@@ -199,7 +203,7 @@ for (const obj of objects) {
 }
 
     window.addEventListener('keydown', (e) => {
-        if (!puzzleModal.classList.contains('hidden'))
+        if (!puzzleModal.classList.contains('hidden') || !memoryModal.classList.contains('hidden'))
             {return} 
         keys[e.key.toLowerCase()] = true; if (blockedKeys.includes(e.key.toLowerCase())) {e.preventDefault();} if(e.key.toLowerCase() === 'e') {e.preventDefault(); checkInteraction(); }});
 window.addEventListener('keyup', (e) => {keys[e.key.toLowerCase()] = false;});
@@ -259,18 +263,21 @@ for(const obj of objects) {
                     }
                  } else if (obj.id === 'keypad'){
                         
-                    } else {
+                    } else if(obj.id === 'memorybox'){
+                        memoryModal.classList.remove('hidden')
+                    }  else {
             dialogue.textContent = obj.text;
              
-        }   
+        }  
         }
     }
 }
 
 
 
+
 function update() {
-    if (!puzzleModal.classList.contains('hidden')) 
+    if (!puzzleModal.classList.contains('hidden') || !memoryModal.classList.contains('hidden')) 
         {return} 
     let dx = 0; let dy = 0; if (keys['w']|| keys['arrowup']){dy -= player.speed;} 
 if (keys['s']||keys[ 'arrowdown']) {dy += player.speed;} 
@@ -281,22 +288,24 @@ for (const wall of walls) {
     if (isColliding(player, wall)) {
         player.x -= dx;
         }
+    }
         for (const obj of objects) {
             if (obj.id === 'door' && !(keyUnlocked && codeUnlocked) && isColliding(player, obj))
                 player.x -= dx;
         }
-}
+
 player.y += dy;
 for (const wall of walls) {
     if (isColliding(player, wall)) {
         player.y-= dy;
     }
+}
     for (const obj of objects) {
             if (obj.id === 'door' && !(keyUnlocked && codeUnlocked) && isColliding(player, obj))
                 player.y -= dy;
 }
 }
-}
+
 puzzleClose.addEventListener('click', () => {
     playButtonBeep()
     puzzleModal.classList.add('hidden');
@@ -317,6 +326,9 @@ puzzleInput.addEventListener('keydown', (e) => {
         puzzleSubmit.click();
     }
 });
+memoryClose.addEventListener('click', () =>{
+    memoryModal.classList.add('hidden')
+})
 puzzleSubmit.addEventListener('mouseenter', playButtonBeep)
 puzzleClose.addEventListener('mouseenter', playButtonBeep)
     function loadLevel(levelNum) {

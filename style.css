@@ -9,3 +9,7 @@ body{margin: 0; height: 100vh; background-color: #111; color: white; font-family
 #puzzle-input{background-color: #000; color: #00ff41; border: 1px solid #00ff41; padding: 6px 10px; font-family: inherit; outline: none;}
 .modal-content button{background-color: #000; color: #00ff41; border: 1px solid #00ff41; padding: 6px 12px; font-family: inherit; cursor: pointer;}
 .modal-content button:hover{background-color: #00ff41; color: #000;}
+#memory-modal{position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.8); display: flex; justify-content: center; align-items: center;}
+#memory-grid{display: grid; grid-template-columns: repeat(3, 64px); gap: 10px; justify-content: center; margin:16px 0;}
+.modal-content .mem-btn{height: 64px; background-color: #334155; border: 2px solid #475569; cursor: pointer;}
+.modal-content .mem-btn.active{background-color: #3b82f6; box-shadow: 0 0 12px #3b82f6;}
