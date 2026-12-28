@@ -39,8 +39,8 @@ function playSwitchClick() {
             humOsc = audioCtx.createOscillator();
             const humGain = audioCtx.createGain();
             humOsc.type = 'sawtooth';
-            humOsc.frequency.setValueAtTime(6, audioCtx.currentTime);
-            humGain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+            humOsc.frequency.setValueAtTime(65, audioCtx.currentTime);
+            humGain.gain.setValueAtTime(0.03, audioCtx.currentTime);
             humOsc.connect(humGain);
             humGain.connect(audioCtx.destination);
             humOsc.start();
@@ -78,6 +78,7 @@ objects: [
  {passcode: '9874',
     walls:[{color: '#4a4a5e', x: 0, y: 0, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 508, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 0, width: 32, height: 540}, {color: '#4a4a5e', x: 928, y: 0, width: 32, height: 540}],
     objects: [
+        { id: 'memorybox', x: 200, y: 26, width: 32, height: 22, color: '#334155'}
 
     ]
 }];
@@ -158,11 +159,21 @@ ctx.fill();
         const isKeypadGreen = keyUnlocked && codeUnlocked;
         ctx.fillStyle = isKeypadGreen ? '#22c55e' : '#ef4444';
         ctx.fillRect(obj.x + 3, obj.y + 3, obj.width - 6, 5);
+  } else if (obj.id === 'memorybox') {
+        ctx.fillStyle = obj.color; 
+        ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
+        ctx.fillStyle = '#3b82f6'
+        ctx.fillRect(obj.x + 4, obj.y + 4, obj.width - 8, obj.height - 8)
     } else {
         ctx.fillStyle = obj.color;
         ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
-    }
+    
 }
+    }
+    
+
+    
+
     if (!lightsOn) {const centerX = player.x + player.width / 2; const centerY = player.y + player.height / 2; const darkness = ctx.createRadialGradient(centerX, centerY, 25, centerX, centerY, 125); 
     darkness.addColorStop(0, 'rgba(0, 0, 0, 0)'); 
     darkness.addColorStop(1, 'rgba(0, 0, 0, 0.98)'); 
@@ -270,12 +281,20 @@ for (const wall of walls) {
     if (isColliding(player, wall)) {
         player.x -= dx;
         }
+        for (const obj of objects) {
+            if (obj.id === 'door' && !(keyUnlocked && codeUnlocked) && isColliding(player, obj))
+                player.x -= dx;
+        }
 }
 player.y += dy;
 for (const wall of walls) {
     if (isColliding(player, wall)) {
         player.y-= dy;
     }
+    for (const obj of objects) {
+            if (obj.id === 'door' && !(keyUnlocked && codeUnlocked) && isColliding(player, obj))
+                player.y -= dy;
+}
 }
 }
 puzzleClose.addEventListener('click', () => {
