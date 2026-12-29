@@ -10,11 +10,15 @@ const puzzleClose = document.getElementById('puzzle-close')
 const memoryModal = document.getElementById('memory-modal')
 const memoryClose = document.getElementById('memory-close')
 const memoryStatus = document.getElementById('memory-status')
-const button1 = document.querySelectorAll('')
+const memoryButtons = document.querySelectorAll('.mem-btn')
 let inventory = [];
 let keyUnlocked = false;
 let codeUnlocked = false;
 let currentLevel = 1;
+let pattern = [];
+let steps = 0;
+let ShowingPattern = false;
+let patternLength = 3;
 const player = {x: 450, y: 470, width: 32, height: 32, speed: 3};
 const keys = {};
 const blockedKeys = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']
@@ -265,6 +269,7 @@ for(const obj of objects) {
                         
                     } else if(obj.id === 'memorybox'){
                         memoryModal.classList.remove('hidden')
+                        startMemoryGame();
                     }  else {
             dialogue.textContent = obj.text;
              
@@ -329,6 +334,9 @@ puzzleInput.addEventListener('keydown', (e) => {
 memoryClose.addEventListener('click', () =>{
     memoryModal.classList.add('hidden')
 })
+memoryButtons.forEach(button => {button.addEventListener('click',() => {Number(button.dataset.index)
+    pattern[steps]
+})})
 puzzleSubmit.addEventListener('mouseenter', playButtonBeep)
 puzzleClose.addEventListener('mouseenter', playButtonBeep)
     function loadLevel(levelNum) {
@@ -342,6 +350,29 @@ puzzleClose.addEventListener('mouseenter', playButtonBeep)
         inventory = [];
         inventoryBar.textContent = "";
         puzzleInput.value = "";
+    }
+
+   
+ 
+     function startMemoryGame() {
+    pattern = [];
+    steps = 0;
+    for (let i = 0; i < patternLength; i++) {
+        pattern.push(Math.floor(Math.random() * 9))
+        
+    }
+        playPattern();
+    
+     }
+    
+     function playPattern() {
+        ShowingPattern = true;
+        memoryStatus.textContent = "Watch the pattern..."
+        for (let i = 0; i < pattern.length; i++) {
+            setTimeout(() => {memoryButtons[pattern[i]].classList.add('active'); playButtonBeep(); setTimeout(() => {memoryButtons[pattern[i]].classList.remove('active')}, 400)}, (i + 1) * 700)
+              
+        }
+        setTimeout(() => {ShowingPattern = false; memoryStatus.textContent = "Your turn!"}, (pattern.length + 1) * 700);
     }
 function gameLoop() {update(); draw(); requestAnimationFrame(gameLoop);}
 gameLoop();
