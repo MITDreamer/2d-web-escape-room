@@ -87,7 +87,8 @@ objects: [
  {passcode: '9874',
     walls:[{color: '#4a4a5e', x: 0, y: 0, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 508, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 0, width: 32, height: 540}, {color: '#4a4a5e', x: 928, y: 0, width: 32, height: 540}],
     objects: [
-        { id: 'memorybox', x: 200, y: 26, width: 32, height: 22, color: '#334155'}
+        { id: 'memorybox', x: 200, y: 26, width: 32, height: 22, color: '#334155'},
+        { id: 'lightswitch', x: 250, y: 500, width: 14, height: 20, color: '#bebdbd'},
 
     ]
 }];
@@ -245,7 +246,7 @@ for(const obj of objects) {
             } else if (obj.id === 'door') {
                 if (inventory.includes('Rusty Key') && !keyUnlocked) {
                     keyUnlocked = true;
-                    dialogue.textContent = "You used the Rusty Key in the keyhole! Now you just need the keypad code...";
+                    dialogue.textContent = "You used the Rusty Key in the keyhole! Interact with [E] once you found the keypad code.";
                 } else if ( keyUnlocked && !codeUnlocked) {
                     puzzlePrompt.textContent = "Enter the 4-Digit passcode: ";
                     puzzleModal.classList.remove('hidden')
