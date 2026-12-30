@@ -268,6 +268,7 @@ for(const obj of objects) {
                  } else if (obj.id === 'keypad'){
                         
                     } else if(obj.id === 'memorybox'){
+                       patternLength = 3;
                         memoryModal.classList.remove('hidden')
                         startMemoryGame();
                     }  else {
@@ -334,17 +335,27 @@ puzzleInput.addEventListener('keydown', (e) => {
 memoryClose.addEventListener('click', () =>{
     memoryModal.classList.add('hidden')
 })
-memoryButtons.forEach(button => {button.addEventListener('click',() => { if  (ShowingPattern) return; const pressed = Number(button.dataset.index);
+memoryButtons.forEach(button => {
+    button.addEventListener('click',() => {
+         if  (ShowingPattern) return; 
+         const pressed = Number(button.dataset.index);
     if(pressed === pattern[steps]){
         steps += 1;
-    if (steps === pattern.length) {
-        patternLength += 1;
-        memoryStatus.textContent = "Next round:"
-        setTimeout(startMemoryGame, 800)
-    }
-} else {
+     if (steps === pattern.length) {
+        if (patternLength >= 5) {
+        inventoryBar.textContent = "Rusty Key"
+        inventory.push("Inventory: " + inventory.join(', '))
+        memoryStatus.textContent = "Sequence verified. Safe unlocked."
+        memoryModal.classList.add('hidden')
+        }else {
+            patternLength += 1;
+            memoryStatus.textContent = "Next pattern:"
+            setTimeout(startMemoryGame, 800);
+        }
+    } else {
     steps = 0;
     memoryStatus.textContent = "Bypass failed, try again."
+}
 }
 })})
 puzzleSubmit.addEventListener('mouseenter', playButtonBeep)
@@ -365,7 +376,7 @@ puzzleClose.addEventListener('mouseenter', playButtonBeep)
    
  
      function startMemoryGame() {
-    pattern = [];
+        pattern = [];
     steps = 0;
     for (let i = 0; i < patternLength; i++) {
         pattern.push(Math.floor(Math.random() * 9))
