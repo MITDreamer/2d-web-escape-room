@@ -11,6 +11,7 @@ const memoryModal = document.getElementById('memory-modal')
 const memoryClose = document.getElementById('memory-close')
 const memoryStatus = document.getElementById('memory-status')
 const memoryButtons = document.querySelectorAll('.mem-btn')
+let memorySolved = false;
 let inventory = [];
 let keyUnlocked = false;
 let codeUnlocked = false;
@@ -77,7 +78,7 @@ const levels = [{
     walls:[{color: '#4a4a5e', x: 0, y: 0, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 508, width: 960, height: 32}, {color: '#4a4a5e', x: 0, y: 0, width: 32, height: 540}, {color: '#4a4a5e', x: 928, y: 0, width: 32, height: 540}, {color: '#78350f', x: 200, y: 220, width: 120, height: 70}],
 objects: [
     { id: 'note', x: 290, y: 245, width: 24, height: 18, color: '#fef08a', text:"Ascend to be right: 7 1 4 7"},
-    { id: 'mousehole', x: 600, y: 495, width: 18, height: 36, color: '#09090b',},
+    { id: 'mousehole', x: 570, y: 497, width: 18, height: 36, color: '#09090b',},
     { id: 'door', x: 455, y: 30, width: 80, height: 32, color: '#9ba0a0'},
     { id: 'keypad', x: 542, y: 34, width: 14, height: 20, color: '#1e293b'},
     { id: 'lightswitch', x: 250, y: 500, width: 14, height: 20, color: '#bebdbd'},
@@ -172,7 +173,7 @@ ctx.fill();
         ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
         ctx.fillStyle = '#3b82f6'
         ctx.fillRect(obj.x + 4, obj.y + 4, obj.width - 8, obj.height - 8)
-    } else {
+   } else {
         ctx.fillStyle = obj.color;
         ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
     
@@ -223,7 +224,7 @@ for(const obj of objects) {
         usedLights = true;
         if (lightsOn) { playSwitchClick();}
         toggleLightHum(lightsOn);
-        dialogue.textContent = lightsOn ? "The lights turned on." : "Lights are off.";
+        dialogue.textContent = lightsOn ? "Lights turned on." : "Lights are off.";
        } else if (obj.id === 'cheese') {
         inventory.push('Cheese')
         inventoryBar.textContent = "Inventory: " + inventory.join(', ')
@@ -268,16 +269,19 @@ for(const obj of objects) {
                  } else if (obj.id === 'keypad'){
                         
                     } else if(obj.id === 'memorybox'){
-                       patternLength = 3;
+                 if (memorySolved === true) {
+                    dialogue.textContent = "The memory box is already open."
+        } else{
+            patternLength = 3;
                         memoryModal.classList.remove('hidden')
                         startMemoryGame();
-                    }  else {
-            dialogue.textContent = obj.text;
-             
-        }  
-        }
+    } } else{
+            dialogue.textContent = obj.text
+        }}
+
     }
 }
+
 
 
 
@@ -343,20 +347,22 @@ memoryButtons.forEach(button => {
         steps += 1;
      if (steps === pattern.length) {
         if (patternLength >= 5) {
-        inventoryBar.textContent = "Rusty Key"
-        inventory.push("Inventory: " + inventory.join(', '))
-        memoryStatus.textContent = "Sequence verified. Safe unlocked."
+        inventory.push('Rusty Key');
+        memorySolved = true;
+      inventoryBar.textContent = "Inventory: " + inventory.join(', ');    
+      memoryStatus.textContent = "Sequence verified. Safe unlocked."
         memoryModal.classList.add('hidden')
         }else {
             patternLength += 1;
             memoryStatus.textContent = "Next pattern:"
             setTimeout(startMemoryGame, 800);
         }
+     }
     } else {
     steps = 0;
     memoryStatus.textContent = "Bypass failed, try again."
 }
-}
+
 })})
 puzzleSubmit.addEventListener('mouseenter', playButtonBeep)
 puzzleClose.addEventListener('mouseenter', playButtonBeep)
@@ -368,6 +374,7 @@ puzzleClose.addEventListener('mouseenter', playButtonBeep)
         player.y = 470;
         keyUnlocked = false;
         codeUnlocked = false;
+        memorySolved = false;
         inventory = [];
         inventoryBar.textContent = "";
         puzzleInput.value = "";
