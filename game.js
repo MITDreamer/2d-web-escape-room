@@ -334,8 +334,14 @@ puzzleInput.addEventListener('keydown', (e) => {
 memoryClose.addEventListener('click', () =>{
     memoryModal.classList.add('hidden')
 })
-memoryButtons.forEach(button => {button.addEventListener('click',() => {Number(button.dataset.index)
-    pattern[steps]
+memoryButtons.forEach(button => {button.addEventListener('click',() => {const pressed = Number(button.dataset.index)
+   if  (ShowingPattern) return;
+    if(pressed === pattern[steps]){
+        steps += 1;
+} else if (pressed !== pattern[steps]) {
+    steps = 0;
+    memoryStatus.textContent = "Oops, try again"
+}
 })})
 puzzleSubmit.addEventListener('mouseenter', playButtonBeep)
 puzzleClose.addEventListener('mouseenter', playButtonBeep)
