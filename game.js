@@ -334,13 +334,17 @@ puzzleInput.addEventListener('keydown', (e) => {
 memoryClose.addEventListener('click', () =>{
     memoryModal.classList.add('hidden')
 })
-memoryButtons.forEach(button => {button.addEventListener('click',() => {const pressed = Number(button.dataset.index)
-   if  (ShowingPattern) return;
+memoryButtons.forEach(button => {button.addEventListener('click',() => { if  (ShowingPattern) return; const pressed = Number(button.dataset.index);
     if(pressed === pattern[steps]){
         steps += 1;
-} else if (pressed !== pattern[steps]) {
+    if (steps === pattern.length) {
+        patternLength += 1;
+        memoryStatus.textContent = "Next round:"
+        setTimeout(startMemoryGame, 800)
+    }
+} else {
     steps = 0;
-    memoryStatus.textContent = "Oops, try again"
+    memoryStatus.textContent = "Bypass failed, try again."
 }
 })})
 puzzleSubmit.addEventListener('mouseenter', playButtonBeep)
