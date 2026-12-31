@@ -16,7 +16,7 @@ let patternTimers = [];
 function stopMemoryTimers() {
     patternTimers.forEach((id) => clearTimeout(id));
     patternTimers = [];
-    ShowingPattern = false;
+    showingPattern = false;
     memoryButtons.forEach((btn) => btn.classList.remove('active'));
     
 }
@@ -28,7 +28,7 @@ let codeUnlocked = false;
 let currentLevel = 1;
 let pattern = [];
 let steps = 0;
-let ShowingPattern = false;
+let showingPattern = false;
 let patternLength = 3;
 let hasFlashlight = false;
 const player = {x: 450, y: 470, width: 32, height: 32, speed: 3};
@@ -246,26 +246,56 @@ ctx.fill();
     cx = canvas.width / 2
     cy = canvas.height / 2
     radius = 115
+
     ctx.beginPath()
     ctx.arc(cx, cy, radius, 0, Math.PI * 2)
     ctx.fillStyle = '#c2d1c3'
     ctx.fill()
+    ctx.strokeStyle = '#101010'
+    ctx.lineWidth = 2;
+    ctx.beginPath()
+    ctx.moveTo(cx, cy - radius + 12)
+    ctx.lineTo(cx, cy - radius + 2)
+    ctx.strokeStyle = '#101010'
+    ctx.lineWidth = 2;
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(cx, cy + radius - 12)
+    ctx.lineTo(cx, cy + radius - 2)
+    ctx.stroke()
+    ctx.strokeStyle = '#101010'
+    ctx.lineWidth = 2;
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(cx + radius - 12, cy)
+    ctx.lineTo(cx + radius - 2, cy)
+    ctx.stroke()
+    ctx.strokeStyle = '#101010'
+    ctx.lineWidth = 2;
+    ctx.beginPath()
+    ctx.moveTo(cx - radius + 12, cy)
+    ctx.lineTo(cx - radius + 2, cy)
+    ctx.stroke()
     ctx.strokeStyle = 'rgba(209, 204, 218, 0.77)'
     ctx.lineWidth = 2;
     ctx.stroke()
     ctx.beginPath()
     ctx.moveTo(cx, cy)
-    ctx.lineTo(cx, cy - radius * 0.55)
+    ctx.lineTo(cx, cy - radius * 0.5)
     ctx.strokeStyle = '#101010'
     ctx.lineWidth = 5.5;
     ctx.stroke()
     ctx.beginPath()
     ctx.moveTo(cx, cy)
-    ctx.lineTo(cx, cy + radius * 0.8)
+    ctx.lineTo(cx, cy + radius * 0.75)
     ctx.strokeStyle = '#101010'
     ctx.lineWidth = 3.5;
     ctx.stroke()
-    }
+    ctx.beginPath()
+    ctx.arc(cx, cy, 4, 0, Math.PI * 2)
+    ctx.fillStyle = '#111111'
+    ctx.fill()
+}
 
     
 
@@ -302,7 +332,11 @@ function isColliding(a, b) {return a.x < b.x + b.width && a.x + a.width > b.x &&
 function getReachBox() 
 {return{ x: player.x - 24, y: player.y - 24, width: player.width + 48, height: player.height + 48}}
 function checkInteraction() {
-const reachBox = getReachBox()
+    if (clockZoomed) {
+        clockZoomed = false;
+        return;
+    }
+    const reachBox = getReachBox()
 for(const obj of objects) {
     if (isColliding(reachBox, obj)) {
        if (obj.id === 'lightswitch') {
@@ -369,7 +403,9 @@ for(const obj of objects) {
          clockZoomed = !clockZoomed;
          dialogue.textContent = "The clock oddly shows exactly 12:30."
               
-    } }
+    } else if (obj.id === 'note' || obj.id === 'room2note')
+        dialogue.textContent = obj.text
+}
 
  } }
 
@@ -447,7 +483,7 @@ memoryClose.addEventListener('click', () =>{
 })
 memoryButtons.forEach(button => {
     button.addEventListener('click',() => {
-         if  (ShowingPattern) return; 
+         if  (showingPattern) return; 
          playButtonBeep()
          const pressed = Number(button.dataset.index);
     if(pressed === pattern[steps]){
@@ -502,13 +538,13 @@ puzzleClose.addEventListener('mouseenter', playButtonBeep)
      }
     
      function playPattern() {
-        ShowingPattern = true;
+        showingPattern = true;
         memoryStatus.textContent = "Watch the pattern..."
         for (let i = 0; i < pattern.length; i++) {
             patternTimers.push(setTimeout(() => {memoryButtons[pattern[i]].classList.add('active'); playButtonBeep(); patternTimers.push(setTimeout(() => {memoryButtons[pattern[i]].classList.remove('active')}, 400))
 }, (i + 1) * 700))
         }
-         patternTimers.push(setTimeout(() => {ShowingPattern = false; memoryStatus.textContent = "Your turn."}, (pattern.length + 1) * 700))
+         patternTimers.push(setTimeout(() => {showingPattern = false; memoryStatus.textContent = "Your turn."}, (pattern.length + 1) * 700))
 
     }
         
