@@ -11,6 +11,7 @@ const memoryModal = document.getElementById('memory-modal')
 const memoryClose = document.getElementById('memory-close')
 const memoryStatus = document.getElementById('memory-status')
 const memoryButtons = document.querySelectorAll('.mem-btn')
+const borderWalls = [{color: '#292931', x: 0, y: 0, width: 960, height: 32}, {color: '#2c2c36', x: 0, y: 508, width: 960, height: 32}, {color: '#2c2c36', x: 0, y: 0, width: 32, height: 540}, {color: '#2c2c36', x: 928, y: 0, width: 32, height: 540}];
 let patternTimers = [];
 function stopMemoryTimers() {
     patternTimers.forEach((id) => clearTimeout(id));
@@ -20,6 +21,7 @@ function stopMemoryTimers() {
     
 }
 let memorySolved = false;
+let clockZoomed = false;
 let inventory = [];
 let keyUnlocked = false;
 let codeUnlocked = false;
@@ -28,6 +30,7 @@ let pattern = [];
 let steps = 0;
 let ShowingPattern = false;
 let patternLength = 3;
+let hasFlashlight = false;
 const player = {x: 450, y: 470, width: 32, height: 32, speed: 3};
 const keys = {};
 const blockedKeys = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']
@@ -85,7 +88,7 @@ function playSwitchClick() {
     }
 const levels = [{
     passcode: '1477',
-    walls:[{color: '#292931', x: 0, y: 0, width: 960, height: 32}, {color: '#2c2c36', x: 0, y: 508, width: 960, height: 32}, {color: '#2c2c36', x: 0, y: 0, width: 32, height: 540}, {color: '#2c2c36', x: 928, y: 0, width: 32, height: 540}, {color: '#78350f', x: 150, y: 175, width: 120, height: 70}],
+    walls:[...borderWalls, {color: '#78350f', x: 150, y: 175, width: 120, height: 70}],
 objects: [
     { id: 'note', x: 230, y: 220, width: 24, height: 18, color: '#fef08a', text:"Code is ascending: 7 1 4 7"},
     { id: 'mousehole', x: 565, y: 497, width: 18, height: 36, color: '#09090b',},
@@ -94,18 +97,21 @@ objects: [
     { id: 'lightswitch', x: 225, y: 510, width: 14, height: 20, color: '#bebdbd'},
     { id: 'cheese', x: 160, y: 190, width: 18, height: 14, color: '#facc15'}
 ]},
- {passcode: '222222',
-    walls:[{color: '#292931', x: 0, y: 0, width: 960, height: 32}, {color: '#2c2c36', x: 0, y: 508, width: 960, height: 32}, {color: '#2c2c36', x: 0, y: 0, width: 32, height: 540}, {color: '#2c2c36', x: 928, y: 0, width: 32, height: 540}, {color: '#78350f', x: 650, y: 72, width: 120, height: 70}],
+ {passcode: '2222',
+    walls:[...borderWalls, {color: '#78350f', x: 650, y: 72, width: 120, height: 70}],
     objects: [
         { id: 'memorybox', x: 750, y: 505, width: 32, height: 22, color: '#334155'},
         { id: 'lightswitch', x: 225, y: 510, width: 14, height: 20, color: '#bebdbd'},
         { id: 'room2note', x: 700, y: 115, width: 24, height: 18, color: '#fef08a', text:"Turn off the lights, and search."},
-            { id: 'door', x: 455, y: 30, width: 80, height: 32, color: '#9ba0a0'},
-     
+            { id: 'door', x: 455, y: 30, width: 80, height: 32, color: '#9ba0a0'},     
 ]},
-      {passcode: '13456',
-    walls:[{color: '#292931', x: 0, y: 0, width: 960, height: 32}, {color: '#2c2c36', x: 0, y: 508, width: 960, height: 32}, {color: '#2c2c36', x: 0, y: 0, width: 32, height: 540}, {color: '#2c2c36', x: 928, y: 0, width: 32, height: 540}],
+      {passcode: '1230',
+    walls:[...borderWalls,],
     objects: [
+      { id: 'lightswitch', x: 225, y: 510, width: 14, height: 20, color: '#bebdbd'},
+      { id: 'wallclock', x: 920, y: 200, width: 25, height: 25, color: '#804fce', text: 'The clock shows 12:30.'},
+      { id: 'door', x: 455, y: 30, width: 80, height: 32, color: '#9ba0a0'}
+
 
 
     ]
@@ -152,7 +158,7 @@ ctx.fill();
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.fill();
-    } else if (obj.id === 'room2note') {
+    } else if (obj.id === 'room2note' || (obj.id === 'note')) {
         ctx.fillStyle = obj.color;
         ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
         ctx.strokeStyle = '#a16207';
@@ -165,20 +171,7 @@ ctx.fill();
         ctx.moveTo(obj.x + 4, obj.y + 13);
         ctx.lineTo(obj.x + obj.width - 8, obj.y + 13);
         ctx.stroke();
-    }
-    else if (obj.id === 'note') {
-        ctx.fillStyle = obj.color;
-        ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
-        ctx.strokeStyle = '#a16207';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(obj.x + 4, obj.y + 5);
-        ctx.lineTo(obj.x + obj.width - 4, obj.y + 5);
-        ctx.moveTo(obj.x + 4, obj.y + 9);
-        ctx.lineTo(obj.x + obj.width - 4, obj.y + 9);
-        ctx.moveTo(obj.x + 4, obj.y + 13);
-        ctx.lineTo(obj.x + obj.width - 8, obj.y + 13);
-        ctx.stroke();
+
     } else if (obj.id === 'keypad') {
         ctx.fillStyle = obj.color;
         ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
@@ -190,7 +183,21 @@ ctx.fill();
         ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
         ctx.fillStyle = '#3b82f6'
         ctx.fillRect(obj.x + 4, obj.y + 4, obj.width - 8, obj.height - 8)
-  }  else {
+  } else if (obj.id === 'wallclock') {
+    const cx = obj.x + obj.width / 2
+    const cy = obj.y + obj.height / 2
+    const radius = obj.width / 2
+    ctx.beginPath()
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2)
+    ctx.fillStyle = obj.color
+    ctx.fill()
+    ctx.strokeStyle = '#1e1b4b'
+    ctx.lineWidth = 3;
+    ctx.stroke()
+
+    
+
+  } else {
         ctx.fillStyle = obj.color;
         ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
     
@@ -199,8 +206,8 @@ ctx.fill();
     if (currentLevel === 2 && !lightsOn) {
     ctx.font = 'bold 32px sans-serif'
     ctx.fillStyle = '#d946ef'
-    ctx.fillText("Six 2's", 45, 110)
-   }
+    ctx.fillText("Four 2's", 45, 110)
+   } 
    ctx.fillStyle = '#d8b862';
     ctx.beginPath();
     ctx.arc(player.x + 16, player.y + 16, 16, 0, Math.PI * 2);
@@ -225,9 +232,40 @@ ctx.fill();
     ctx.moveTo(player.x + 12 + lookX, player.y + 24 + lookY)
     ctx.lineTo(player.x + 21 + lookX, player.y + 23.5 + lookY)
       ctx.stroke();
+    if (currentLevel === 3 && !lightsOn && hasFlashlight === true) {
+        ctx.font = "bold 10px sans-serif"
+        ctx.fillStyle = '#8f55b6'
+
+
+    }
     
 
-    
+    if (clockZoomed) {
+    ctx.fillStyle = ('rgba(0, 0, 0, 0.75)')
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    cx = canvas.width / 2
+    cy = canvas.height / 2
+    radius = 115
+    ctx.beginPath()
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2)
+    ctx.fillStyle = '#c2d1c3'
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(209, 204, 218, 0.77)'
+    ctx.lineWidth = 2;
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(cx, cy)
+    ctx.lineTo(cx, cy - radius * 0.55)
+    ctx.strokeStyle = '#101010'
+    ctx.lineWidth = 5.5;
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(cx, cy)
+    ctx.lineTo(cx, cy + radius * 0.8)
+    ctx.strokeStyle = '#101010'
+    ctx.lineWidth = 3.5;
+    ctx.stroke()
+    }
 
     
 
@@ -296,7 +334,7 @@ for(const obj of objects) {
                     inventoryBar.textContent = 'Inventory:'
                     dialogue.textContent = "You used the Rusty Key in the keyhole! Interact with [E] once you found the keypad code.";
                 } else if ( keyUnlocked && !codeUnlocked) {
-                    puzzlePrompt.textContent = "Enter the 4-Digit passcode: ";
+                    puzzlePrompt.textContent = "Enter the passcode: ";
                     puzzleModal.classList.remove('hidden')
                     puzzleInput.focus();
                 } else if (keyUnlocked && codeUnlocked) {
@@ -316,33 +354,41 @@ for(const obj of objects) {
                         dialogue.textContent = "The door is locked. Find the key of the room. "
                         
                     }
-                 } else if (obj.id === 'keypad'){
+   }  else if (obj.id === 'keypad'){
                         
                     } else if(obj.id === 'memorybox'){
                  if (memorySolved === true) {
                     dialogue.textContent = "The memory box is already open."
-        } else{
-            patternLength = 3;
-                        memoryModal.classList.remove('hidden')
-                        startMemoryGame();
-    } } else{
-            dialogue.textContent = obj.text
-        }}
-
+                 } else {
+         patternLength = 3;
+         memoryModal.classList.remove('hidden')
+        startMemoryGame();
+        
     }
-}
+} else if (obj.id === 'wallclock') {
+         clockZoomed = !clockZoomed;
+         dialogue.textContent = "The clock oddly shows exactly 12:30."
+              
+    } }
+
+ } }
+
 
 
 
 
 
 function update() {
-    if (!puzzleModal.classList.contains('hidden') || !memoryModal.classList.contains('hidden')) 
+    if (!puzzleModal.classList.contains('hidden') || !memoryModal.classList.contains('hidden') || clockZoomed) 
         {return} 
     let dx = 0; let dy = 0; if (keys['w']|| keys['arrowup']){dy -= player.speed;} 
 if (keys['s']||keys[ 'arrowdown']) {dy += player.speed;} 
 if (keys['a']||keys[ 'arrowleft']) {dx -= player.speed;} 
 if(keys['d']|| keys['arrowright']) {dx += player.speed;};
+ if (dx !== 0 && dy !== 0) {
+    dx = dx * Math.SQRT1_2
+    dy = dy * Math.SQRT1_2
+ }
 player.x += dx;
 for (const wall of walls) {
     if (isColliding(player, wall)) {
@@ -379,7 +425,7 @@ puzzleSubmit.addEventListener('click', () => {
             loadLevel(currentLevel + 1)
             unlockDoor.play();
             if (currentLevel === 3) {
-                dialogue.textContent = "More coming soon!"
+                dialogue.textContent = "You unlocked the door and stepped into Room 3."
               }  else{
 dialogue.textContent = "You unlocked the door and stepped into Room 2."
              }  
