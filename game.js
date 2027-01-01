@@ -89,7 +89,7 @@ const levels = [{
     passcode: '1477',
     walls:[...borderWalls, {color: '#78350f', x: 150, y: 175, width: 120, height: 70}],
 objects: [
-    { id: 'note', x: 230, y: 220, width: 24, height: 18, color: '#fef08a', text:"Code is ascending: 7 1 4 7"},
+    { id: 'note', x: 230, y: 220, width: 24, height: 18, color: '#fef08a', text:"Sort least to greatest: 7 1 4 7"},
     { id: 'mousehole', x: 565, y: 497, width: 18, height: 36, color: '#09090b',},
     { id: 'door', x: 455, y: 30, width: 80, height: 32, color: '#9ba0a0'},
     { id: 'keypad', x: 542, y: 34, width: 14, height: 20, color: '#1e293b'},
@@ -303,8 +303,8 @@ ctx.fill();
     darkness.addColorStop(0, 'rgba(0, 0, 0, 0)'); 
     darkness.addColorStop(1, 'rgba(0, 0, 0, 0.98)'); 
     ctx.fillStyle = darkness; 
-    ctx.fillRect(0, 0, canvas.width, canvas.height); }}
- const reachBox = getReachBox();
+    ctx.fillRect(0, 0, canvas.width, canvas.height); }
+ const reachBox = getReachBox(); 
 for (const obj of objects) {
     if (isColliding(reachBox, obj)) {
         ctx.fillStyle = '#ffffff';
@@ -320,6 +320,7 @@ for (const obj of objects) {
                 ctx.fillText('[E]', textX + obj.width * 1/4, textY)
  }
     }
+}
 }
 
 
