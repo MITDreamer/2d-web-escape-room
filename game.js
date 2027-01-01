@@ -102,14 +102,17 @@ objects: [
         { id: 'memorybox', x: 750, y: 505, width: 32, height: 22, color: '#334155'},
         { id: 'lightswitch', x: 225, y: 510, width: 14, height: 20, color: '#bebdbd'},
         { id: 'room2note', x: 700, y: 115, width: 24, height: 18, color: '#fef08a', text:"Turn off the lights, and search."},
-            { id: 'door', x: 455, y: 30, width: 80, height: 32, color: '#9ba0a0'},     
+        { id: 'door', x: 455, y: 30, width: 80, height: 32, color: '#9ba0a0'},     
 ]},
       {passcode: '1230',
-    walls:[...borderWalls,],
+    walls:[...borderWalls,{color: '#78350f', x: 300, y: 190, width: 120, height: 70}],
     objects: [
       { id: 'lightswitch', x: 225, y: 510, width: 14, height: 20, color: '#bebdbd'},
-      { id: 'wallclock', x: 920, y: 200, width: 25, height: 25, color: '#804fce', text: 'The clock shows 12:30.'},
-      { id: 'door', x: 455, y: 30, width: 80, height: 32, color: '#9ba0a0'}
+      { id: 'wallclock', x: 920, y: 400, width: 25, height: 25, color: '#804fce', text: 'The clock shows 12:30.'},
+      { id: 'door', x: 455, y: 30, width: 80, height: 32, color: '#9ba0a0'},
+      { id: 'note', x: 330, y: 235, width: 24, height: 18, color: '#fef08a', text:"Same as Room 2."},
+      { id: 'room3note', x: 875, y: 60, width: 18, height: 12, color: '#1f1b06', text:"If 30 is to 6, what is ?? to 3?"},
+
 
 
 
@@ -157,7 +160,9 @@ ctx.fill();
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.fill();
-    } else if (obj.id === 'room2note' || (obj.id === 'note')) {
+    } else if (obj.id === 'room3note' && lightsOn) {
+        continue;
+    } else if (obj.id === 'room2note' || (obj.id === 'note') || (obj.id === 'room3note')) {
         ctx.fillStyle = obj.color;
         ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
         ctx.strokeStyle = '#a16207';
@@ -234,6 +239,7 @@ ctx.fill();
     if (currentLevel === 3 && !lightsOn === true) {
         ctx.font = "bold 10px sans-serif"
         ctx.fillStyle = '#8f55b6'
+
 
 
     }
@@ -406,7 +412,10 @@ for(const obj of objects) {
               
     } else if (obj.id === 'note' || obj.id === 'room2note')
         dialogue.textContent = obj.text
+     else if (obj.id === 'room3note' && !lightsOn) {
+    dialogue.textContent = obj.text
 }
+    }
 
  } }
 
