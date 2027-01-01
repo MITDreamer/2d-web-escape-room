@@ -30,7 +30,6 @@ let pattern = [];
 let steps = 0;
 let showingPattern = false;
 let patternLength = 3;
-let hasFlashlight = false;
 const player = {x: 450, y: 470, width: 32, height: 32, speed: 3};
 const keys = {};
 const blockedKeys = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']
@@ -232,7 +231,7 @@ ctx.fill();
     ctx.moveTo(player.x + 12 + lookX, player.y + 24 + lookY)
     ctx.lineTo(player.x + 21 + lookX, player.y + 23.5 + lookY)
       ctx.stroke();
-    if (currentLevel === 3 && !lightsOn && hasFlashlight === true) {
+    if (currentLevel === 3 && !lightsOn === true) {
         ctx.font = "bold 10px sans-serif"
         ctx.fillStyle = '#8f55b6'
 
@@ -297,11 +296,14 @@ ctx.fill();
 }
 
     
-
+  const playerX = player.x + player.width / 2
+  const playerY = player.y + player.height / 2
+  if (!lightsOn && !clockZoomed) {
+  const darkness = ctx.createRadialGradient(playerX, playerY, 25, playerX, playerY, 125)
     darkness.addColorStop(0, 'rgba(0, 0, 0, 0)'); 
     darkness.addColorStop(1, 'rgba(0, 0, 0, 0.98)'); 
     ctx.fillStyle = darkness; 
-    ctx.fillRect(0, 0, canvas.width, canvas.height);}
+    ctx.fillRect(0, 0, canvas.width, canvas.height); }}
  const reachBox = getReachBox();
 for (const obj of objects) {
     if (isColliding(reachBox, obj)) {
@@ -319,7 +321,7 @@ for (const obj of objects) {
  }
     }
 }
-}
+
 
     window.addEventListener('keydown', (e) => {
         if (!puzzleModal.classList.contains('hidden') || !memoryModal.classList.contains('hidden'))
