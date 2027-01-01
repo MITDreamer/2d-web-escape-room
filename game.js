@@ -243,9 +243,9 @@ ctx.fill();
     if (clockZoomed) {
     ctx.fillStyle = ('rgba(0, 0, 0, 0.75)')
     ctx.fillRect(0, 0, canvas.width, canvas.height)
-    cx = canvas.width / 2
-    cy = canvas.height / 2
-    radius = 115
+   const cx = canvas.width / 2
+   const cy = canvas.height / 2
+   const radius = 115
 
     ctx.beginPath()
     ctx.arc(cx, cy, radius, 0, Math.PI * 2)
@@ -276,7 +276,6 @@ ctx.fill();
     ctx.moveTo(cx - radius + 12, cy)
     ctx.lineTo(cx - radius + 2, cy)
     ctx.stroke()
-    ctx.strokeStyle = 'rgba(209, 204, 218, 0.77)'
     ctx.lineWidth = 2;
     ctx.stroke()
     ctx.beginPath()
