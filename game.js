@@ -357,6 +357,8 @@ canvas.addEventListener('mousedown', (e) =>
       const centerX = canvas.width / 2
       const centerY = canvas.height / 2
       const radius = 115
+      const startX = centerX
+      const startY = centerY
       const handX = (centerX + Math.cos(minuteAngle) * radius * 0.75)
       const handY = (centerY + Math.sin(minuteAngle) * radius * 0.75)
       const distance = (Math.hypot(boundingResult.mouseX - handX, boundingResult.mouseY - handY))
@@ -371,10 +373,13 @@ canvas.addEventListener('mousemove', (e) =>
     const mousePosition = getBounding(e)
     const centerX = canvas.width / 2
     const centerY = canvas.height / 2
-    const newAngle = Math.atan2(mousePosition.mouseY)
-    
+    const newAngle = Math.atan2(mousePosition.mouseY - centerY, mousePosition.mouseX - centerX)
+    minuteAngle = newAngle
 }
 })
+window.addEventListener('mouseup', () =>
+  draggingMinuteHand = false
+)
     function checkInteraction() {
     if (clockZoomed) {
         clockZoomed = false;
