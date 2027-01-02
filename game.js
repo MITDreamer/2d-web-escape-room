@@ -22,6 +22,8 @@ function stopMemoryTimers() {
 }
 let memorySolved = false;
 let clockZoomed = false;
+let minuteAngle = Math.PI / 2;
+let draggingMinuteHand = false;
 let inventory = [];
 let keyUnlocked = false;
 let codeUnlocked = false;
@@ -111,7 +113,7 @@ objects: [
       { id: 'wallclock', x: 920, y: 400, width: 25, height: 25, color: '#804fce', text: 'The clock shows 12:30.'},
       { id: 'door', x: 455, y: 30, width: 80, height: 32, color: '#9ba0a0'},
       { id: 'note', x: 330, y: 235, width: 24, height: 18, color: '#fef08a', text:"Same as Room 2."},
-      { id: 'room3note', x: 875, y: 60, width: 18, height: 12, color: '#1f1b06', text:"If 30 is to 6, what is ?? to 3?"},
+      { id: 'room3note', x: 875, y: 60, width: 18, height: 12, color: '#5a4f15', text:"If 12:30 is halfway, what is one-fourth? Hint: 12:?? "},
 
 
 
@@ -251,6 +253,8 @@ ctx.fill();
    const cx = canvas.width / 2
    const cy = canvas.height / 2
    const radius = 115
+   const handX = (cx + Math.cos(minuteAngle) * radius * 0.75)
+   const handY = (cy + Math.sin(minuteAngle) * radius * 0.75)
 
     ctx.beginPath()
     ctx.arc(cx, cy, radius, 0, Math.PI * 2)
@@ -291,7 +295,7 @@ ctx.fill();
     ctx.stroke()
     ctx.beginPath()
     ctx.moveTo(cx, cy)
-    ctx.lineTo(cx, cy + radius * 0.75)
+    ctx.lineTo(handX, handY)
     ctx.strokeStyle = '#101010'
     ctx.lineWidth = 3.5;
     ctx.stroke()
@@ -338,7 +342,40 @@ window.addEventListener('keyup', (e) => {keys[e.key.toLowerCase()] = false;});
 function isColliding(a, b) {return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y}
 function getReachBox() 
 {return{ x: player.x - 24, y: player.y - 24, width: player.width + 48, height: player.height + 48}}
-function checkInteraction() {
+function getBounding(e) {
+    const rect = canvas.getBoundingClientRect()
+   const mouseX = e.clientX - rect.left
+    const mouseY = e.clientY - rect.top
+    return {mouseX, mouseY};
+     
+}
+canvas.addEventListener('mousedown', (e) => 
+  {  if (clockZoomed === false) {
+        return;
+}
+      const boundingResult = getBounding(e)
+      const centerX = canvas.width / 2
+      const centerY = canvas.height / 2
+      const radius = 115
+      const handX = (centerX + Math.cos(minuteAngle) * radius * 0.75)
+      const handY = (centerY + Math.sin(minuteAngle) * radius * 0.75)
+      const distance = (Math.hypot(boundingResult.mouseX - handX, boundingResult.mouseY - handY))
+     if (distance < 18) {
+        draggingMinuteHand = true;
+     }
+
+
+})
+canvas.addEventListener('mousemove', (e) =>
+{ if (draggingMinuteHand && clockZoomed) {
+    const mousePosition = getBounding(e)
+    const centerX = canvas.width / 2
+    const centerY = canvas.height / 2
+    const newAngle = Math.atan2(mousePosition.mouseY)
+    
+}
+})
+    function checkInteraction() {
     if (clockZoomed) {
         clockZoomed = false;
         return;
