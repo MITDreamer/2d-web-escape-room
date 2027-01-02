@@ -359,9 +359,22 @@ canvas.addEventListener('mousedown', (e) =>
       const radius = 115
       const startX = centerX
       const startY = centerY
-      const handX = (centerX + Math.cos(minuteAngle) * radius * 0.75)
-      const handY = (centerY + Math.sin(minuteAngle) * radius * 0.75)
-      const distance = (Math.hypot(boundingResult.mouseX - handX, boundingResult.mouseY - handY))
+      const endX = (centerX + Math.cos(minuteAngle) * radius * 0.75)
+      const endY = (centerY + Math.sin(minuteAngle) * radius * 0.75)
+      const lineX = endX - startX
+      const lineY = endY - startY
+      const mouseX = boundingResult.mouseX - startX
+      const mouseY = boundingResult.mouseY - startY
+      const lineLengthSquared = lineX * lineX + lineY * lineY
+      const dotProduct =  mouseX * lineX + mouseY * lineY
+      const projection = dotProduct / lineLengthSquared
+      const clampedProjection = Math.max(0, Math.min(1, projection))
+      const closestX = startX + clampedProjection * lineX
+      const closestY = startY + clampedProjection * lineY
+      const distanceX = boundingResult.mouseX - closestX
+      const distanceY = boundingResult.mouseY - closestY
+      const distance = Math.hypot(distanceX, distanceY)
+      
      if (distance < 18) {
         draggingMinuteHand = true;
      }
